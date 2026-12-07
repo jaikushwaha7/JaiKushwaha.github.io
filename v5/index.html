@@ -145,15 +145,15 @@ a { color: inherit; }
 }
 .term-bar { display: flex; gap: 6px; align-items: center; padding: .6rem .9rem; border-bottom: 1px solid rgba(255,255,255,.18); }
 .term-bar i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,.5); display: block; }
-.term-bar span { margin-left: auto; opacity: .7; font-size: 11px; }
+.term-bar span { margin-left: auto; opacity: .85; font-size: 11px; }
 .term-out { padding: .8rem .9rem .3rem; height: 168px; overflow-y: auto; white-space: pre-wrap; line-height: 1.7; scrollbar-width: none; }
 .term-out::-webkit-scrollbar { display: none; }
-.term-out .c { color: var(--pink); } .term-out .g { color: #9bf5c0; } .term-out .d { opacity: .75; }
+.term-out .c { color: #ffd0ea; } .term-out .g { color: #9bf5c0; } .term-out .d { color: #d6dfec; }
 .term-in { display: flex; align-items: center; gap: .5rem; padding: .2rem .9rem .8rem; }
-.term-in b { color: var(--pink); font-weight: 500; }
+.term-in b { color: #ffd0ea; font-weight: 500; }
 .term-in input { flex: 1; min-height: 26px; background: transparent; border: 0; outline: 0; color: #fff; font: inherit; caret-color: var(--green); }
-.term-in input::placeholder { color: rgba(255,255,255,.5); }
-.term-hint { padding: 0 .9rem .7rem; font-size: 11px; opacity: .7; }
+.term-in input::placeholder { color: rgba(255,255,255,.82); }
+.term-hint { padding: 0 .9rem .7rem; font-size: 11px; opacity: .88; }
 
 /* sections */
 section { padding: clamp(4rem, 9vw, 8rem) clamp(1rem, 5vw, 4rem); max-width: 1320px; margin: 0 auto; }
@@ -370,7 +370,8 @@ section { position: relative; isolation: isolate; }
 .paper .body { padding: 1.6rem; }
 .paper .uni { font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--violet); font-weight: 600; }
 .paper h3 { font-size: 1.4rem; color: var(--ink-strong); letter-spacing: -.02em; margin: .3rem 0 1rem; font-weight: 600; }
-.paper .news { border-left: 3px solid var(--orange); padding-left: 1rem; line-height: 2; }
+.paper .news { border-left: 3px solid var(--orange); padding-left: 1rem; line-height: 2;
+  color: var(--ink); } /* .bht p paints white; inside the white .paper card that is invisible */
 .hl { position: relative; white-space: nowrap; color: var(--ink-strong); font-weight: 600; padding: .05em .3em; border-radius: 6px; background: linear-gradient(120deg, var(--pink), #ffd6ee) no-repeat left center; background-size: 0% 100%; transition: background-size 1s cubic-bezier(.2,.7,.2,1) .5s; }
 .in .hl, .no-io .hl { background-size: 100% 100%; }
 
@@ -392,7 +393,7 @@ section { position: relative; isolation: isolate; }
 .contact::after { width: 24vmax; height: 24vmax; right: -6vmax; top: -10vmax; background: var(--pink); opacity: .55; }
 .contact > * { position: relative; z-index: 1; }
 .contact h2 { font-size: clamp(2.6rem, 8vw, 7rem); color: #fff; margin-bottom: 1.5rem; }
-.contact p { max-width: 520px; margin: 0 auto 2rem; color: rgba(255,255,255,.88); }
+.contact p { max-width: 520px; margin: 0 auto 2rem; color: rgba(255,255,255,.96); }
 .socials { display: flex; justify-content: center; gap: .7rem; margin-top: 2rem; }
 .socials a { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.16); color: #fff; text-decoration: none; transition: background .3s, transform .3s; }
 .socials a:hover { background: #fff; color: var(--violet); transform: translateY(-3px); }
@@ -1007,7 +1008,7 @@ footer a { text-decoration: none; } footer a:hover { color: var(--violet); }
 
 <div id="contact" style="padding:0 12px">
   <div class="contact rv">
-    <span class="bno inline light" aria-hidden="true">09</span><span class="eyebrow" style="color:rgba(255,255,255,.8)">Collaborations &amp; consulting</span>
+    <span class="bno inline light" aria-hidden="true">09</span><span class="eyebrow" style="color:rgba(255,255,255,.96)">Collaborations &amp; consulting</span>
     <h2 class="display" style="margin-top:1rem">Let's build something.</h2>
     <p>Data science projects, risk analytics or a second opinion on your finances. Write to me and I'll reply.</p>
     <a class="btn dark" href="mailto:jaikushwaha7@gmail.com"><i class="fas fa-envelope"></i> jaikushwaha7@gmail.com</a>

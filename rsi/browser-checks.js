@@ -6,17 +6,35 @@
   const rgba = (c) => { const m = c.match(/[\d.]+/g).map(Number); return { r: m[0], g: m[1], b: m[2], a: m[3] === undefined ? 1 : m[3] }; };
   const lum = ({ r, g, b }) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
 
-  // Solid background behind an element, or null when it sits on a gradient, image, video or translucent layer.
+  // Paint a translucent colour onto an opaque one.
+  const over = (fg, bg) => ({ r: bg.r + (fg.r - bg.r) * fg.a, g: bg.g + (fg.g - bg.g) * fg.a, b: bg.b + (fg.b - bg.b) * fg.a, a: 1 });
+
+  // Effective background behind an element, or null when it sits on a gradient, image or video.
+  // Translucent background layers are composited down onto the first opaque ancestor rather than
+  // giving up: a panel at rgba(255,255,255,.14) over navy has a real, measurable colour, and the
+  // text on it has a real contrast ratio. Bailing there hid four genuine AA failures.
   function solidBg(el) {
+    const stack = [];
     for (let n = el; n; n = n.parentElement) {
       const s = getComputedStyle(n);
-      if (s.backgroundImage !== 'none' || parseFloat(s.opacity) < 1 || s.mixBlendMode !== 'normal') return null;
+      if (s.backgroundImage !== 'none' || s.mixBlendMode !== 'normal') return null;
       const c = rgba(s.backgroundColor);
-      if (c.a >= 0.99) return n.querySelector(':scope > video, :scope > .blob, :scope > .bgfx, :scope > .holo') ? null : c;
-      if (c.a > 0) return null;
+      c.a *= parseFloat(s.opacity); // a faded layer paints less of its own colour
+      if (c.a >= 0.99) {
+        if (n.querySelector(':scope > video, :scope > .blob, :scope > .bgfx, :scope > .holo')) return null;
+        return stack.reduceRight((base, layer) => over(layer, base), c);
+      }
+      if (c.a > 0) stack.push(c);
     }
-    return { r: 255, g: 255, b: 255, a: 1 };
+    return stack.reduceRight((base, layer) => over(layer, base), { r: 255, g: 255, b: 255, a: 1 });
   }
+
+  // Cumulative opacity from ancestors, which multiplies down the tree.
+  const stackOpacity = (el) => {
+    let o = 1;
+    for (let n = el; n && n !== document.body; n = n.parentElement) o *= parseFloat(getComputedStyle(n).opacity);
+    return o;
+  };
 
   const out = [];
   const add = (check, weight, items) => { if (items.length) out.push({ check, weight, count: items.length, items: items.slice(0, 12) }); };
@@ -29,8 +47,10 @@
     if (!vis(el) || el.closest('[aria-hidden="true"], .track')) return;
     if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) return;
     const s = getComputedStyle(el), fg = rgba(s.color), bg = solidBg(el);
-    if (!bg || fg.a < 0.99) { unverifiable.push(el); return; }
-    const a = lum(fg), b = lum(bg), ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    fg.a *= stackOpacity(el); // opacity multiplies down the tree, so nested dim text dims twice
+    if (!bg || fg.a <= 0.02) { unverifiable.push(el); return; }
+    const ink = fg.a >= 0.99 ? fg : over(fg, bg);
+    const a = lum(ink), b = lum(bg), ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
     const px = parseFloat(s.fontSize), large = px >= 24 || (px >= 18.66 && parseInt(s.fontWeight) >= 700);
     if (ratio < (large ? 3 : 4.5)) contrast.push(ratio.toFixed(2) + ':1 ' + name(el));
   });

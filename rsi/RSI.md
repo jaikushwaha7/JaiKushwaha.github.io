@@ -11,8 +11,18 @@ Run it with `/rsi` in Claude Code (optionally `/rsi v4`), or follow the steps by
 1. **Measure.** Run both audits on the target page and record the scores.
    - Static: `python rsi/audit.py v4/index.html --links`
    - Rendered: serve the repo (`python -m http.server`), open the page, and evaluate
-     `rsi/browser-checks.js` at a desktop width and at 375 px. Add the `no-io` class to `<html>`
-     first so scroll-reveal content is visible to the contrast check.
+     `rsi/browser-checks.js` at a desktop width and at 375 px. Before measuring, settle the page:
+
+     ```js
+     document.documentElement.classList.add('no-io');
+     document.querySelectorAll('.rv').forEach(e => e.classList.add('in'));
+     document.head.insertAdjacentHTML('beforeend',
+       '<style>*{transition:none!important;animation:none!important}</style>');
+     ```
+
+     The contrast check folds cumulative `opacity` into the text colour, so measuring while a
+     reveal transition is still running reports an element part-way through its fade and invents
+     failures. Disable transitions, then measure.
 2. **Pick.** Take the failing checks with the highest weight. One theme per cycle.
 3. **Change.** Fix the page. Start a new `vN/` folder only when the user asks for a new version;
    otherwise improve the latest one in place.

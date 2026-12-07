@@ -2,6 +2,34 @@
 
 Scores are out of 100. "Static" is `audit.py`; "rendered" is `browser-checks.js`.
 
+## 2026-12-07 (later), contrast pass across `v2/`–`v5/`
+
+Jai asked for the four failing contrast colours to be fixed in every version. Verifying the fix
+turned up three more real failures and one genuinely broken piece of content.
+
+| Cycle | Theme | Measured before | Changed | Measured after |
+|---|---|---|---|---|
+| 1 | The four requested colours | Terminal placeholder 2.9:1, terminal hint 4.1:1, contact eyebrow 3.8:1, contact paragraph 4.2:1 | Placeholder `.5`→`.82` alpha, hint `opacity .6/.7`→`.88`, contact eyebrow and paragraph `.8`/`.88`→`.96` | All four pass; contact surface minimum 4.60:1 |
+| 2 | The rest of the terminal | Measuring the fix found the pink accent (`$` prompt, command names) at 3.88:1 and the title bar at 4.15:1 | Terminal pink `var(--pink)`→`#ffd0ea` (scoped to the terminal, `--pink` unchanged site-wide); title bar opacity `.7`→`.85`; `.term-out .d` moved from `opacity` to an explicit `#d6dfec`, because opacity multiplies down the tree and was dimming the nested `.c` accent twice | Terminal surface minimum 4.60:1, zero failures |
+| 3 | Sharpen, then fix what it found | `solidBg()` returned null for any translucent ancestor, so text on the terminal and other glass panels was never measured — which is why cycles 1 and 2 needed Jai to spot them | Rewrote `solidBg()` to composite translucent layers onto the first opaque ancestor; folded cumulative `opacity` into the text colour. Unverifiable on v5 dropped 81 → 43 | Sharpened check immediately found `.bht p` painting white text inside the white `.paper` card at **1.00:1** — the HERE Hackathon sentence has been invisible in v2–v5 since it was written, with only the highlighted name showing. Fixed with `.paper .news { color: var(--ink) }`, now 7.4:1 |
+
+Rendered scores under the sharpened check (it measures far more than before, so these are not
+comparable with the older 100s): v5 92, v4 92, v3 85, v2 85 at 1320 px; v5 and v4 92 at 386 px.
+Static `audit.py` unchanged: v5 100, v4 100, v3 67, v2 74, v1 62.
+
+Not measured: 43 text elements on v4/v5 still sit on gradients, images or video and are reported
+as unverifiable. The SVG exploded figure's fills are outside the check entirely.
+
+### Open items for Jai
+
+- Three real AA misses remain, identical in v4 and v5 and untouched here because they are design
+  colours rather than the reported bug: `.eco-card .num` at 3.50:1 on the violet card and 4.24:1
+  on the orange one (`opacity: .75` on the card numbers), and `.work-card .tag` at 4.23:1
+  (`--orange-ink` on a 14%-orange chip). All are small decorative labels. Say the word and I will
+  raise them.
+- v2 and v3 carry 35 and 44 contrast failures respectively, mostly the old `--muted: #8a8890`
+  that v4 already replaced with `#6b6972`. Left alone: older versions are history.
+
 ## 2026-12-07, target `v5/` (started as a copy of `v4/`)
 
 New version built on request: the page drawn as an exploded assembly. Not a repair cycle, but it
@@ -27,12 +55,7 @@ answer for the same markup depending on scroll — a bug, not a finding.
   shows the exploded view introduced none of them. They are all v2's design language: gradient
   headline text, the hero eyebrow, kickers above headings, the marquee, the pulsing availability
   dot, Geist as the face, 11px labels. Left as designed — these are Jai's calls, not auditor bugs.
-- **Three real contrast failures that both RSI audits miss**, present since v2 in every version:
-  the terminal placeholder "type help" at 2.9:1 (`#a2afc2` on `#445f85`), terminal hint text at
-  4.1:1, and contact-panel body text at 3.5:1 and 3.8:1 (`#ddd2ff` / `#e4dbff` on `#774aff`).
-  The rendered check reports these as *unverifiable* rather than failing, because they sit on
-  translucent or gradient layers and `solidBg()` returns null. Worth a cycle: either resolve the
-  effective background for translucent layers, or raise those four colours.
+- Done — see the 2026-12-07 contrast cycle above.
 
 ## 2026-11-10, target `v4/` (started as a copy of `v3/`)
 
