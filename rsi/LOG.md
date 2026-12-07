@@ -2,6 +2,38 @@
 
 Scores are out of 100. "Static" is `audit.py`; "rendered" is `browser-checks.js`.
 
+## 2026-12-07, target `v5/` (started as a copy of `v4/`)
+
+New version built on request: the page drawn as an exploded assembly. Not a repair cycle, but it
+went through the same Measure / Verify / Sharpen steps.
+
+| Cycle | Theme | Measured before | Changed | Measured after |
+|---|---|---|---|---|
+| 1 | Build v5, hold v4's scores | v5 inherited v4's static 100 | Added the exploded-view section (scroll-driven isometric stack of nine parts, trail lines, numbered balloons, parts list), balloon callouts on all nine sections, and a fixed assembly rail. Updated canonical/OG/JSON-LD to `/v5/` and the meta description. | Static 96 → 100 after shortening the meta description to 150 characters |
+| 2 | Verify the new section renders | Rendered 96 at 1320 px: 3 tap targets reported as 12×38 | No page change: the three were the ID-card back's social links, really 38×38, measured while the card sat at `--ry: 107deg`. A flat projection of a 3D-rotated card is not its tap target. | Rendered 100 at 1320 px and at 386 px |
+| 3 | Sharpen the auditor | The tap-target check had no notion of 3D transforms, so its result depended on where the page happened to be scrolled | Added a `rotated3d()` ancestor walk to `browser-checks.js`; elements inside a rotated `matrix3d` are skipped | Re-run on every version: v5 100, v4 100, v3 85 at 1320 px |
+
+Not measured: contrast for 81 text elements at 1320 px (64 at phone width) sitting on gradients,
+video or translucent layers. The exploded figure is an SVG, so its slab fills and trail lines are
+not covered by the text-contrast check at all; the balloon numbers are, and pass.
+
+Why the auditor changed rather than the page: v4 scored 100 on this check only because the earlier
+run happened at a scroll position where the ID card was near flat. The check was giving a different
+answer for the same markup depending on scroll — a bug, not a finding.
+
+### Open items for Jai
+
+- The `impeccable` design detector finds **28 anti-patterns in v4 and 28 in v5**; diffing the two
+  shows the exploded view introduced none of them. They are all v2's design language: gradient
+  headline text, the hero eyebrow, kickers above headings, the marquee, the pulsing availability
+  dot, Geist as the face, 11px labels. Left as designed — these are Jai's calls, not auditor bugs.
+- **Three real contrast failures that both RSI audits miss**, present since v2 in every version:
+  the terminal placeholder "type help" at 2.9:1 (`#a2afc2` on `#445f85`), terminal hint text at
+  4.1:1, and contact-panel body text at 3.5:1 and 3.8:1 (`#ddd2ff` / `#e4dbff` on `#774aff`).
+  The rendered check reports these as *unverifiable* rather than failing, because they sit on
+  translucent or gradient layers and `solidBg()` returns null. Worth a cycle: either resolve the
+  effective background for translucent layers, or raise those four colours.
+
 ## 2026-11-10, target `v4/` (started as a copy of `v3/`)
 
 | Cycle | Theme | Measured before | Changed | Measured after |

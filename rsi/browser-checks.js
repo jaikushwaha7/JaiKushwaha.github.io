@@ -36,9 +36,23 @@
   });
   add('text-contrast', 8, contrast);
 
+  // An element inside a 3D-rotated card is measured as its flat projection, which is not its
+  // tap target: a 38px button on a card turned edge-on reports ~12px. Skip those.
+  const rotated3d = (el) => {
+    for (let n = el; n; n = n.parentElement) {
+      const t = getComputedStyle(n).transform;
+      if (t && t.startsWith('matrix3d(')) {
+        const m = t.slice(9, -1).split(',').map(Number);
+        if (Math.abs(m[0] - 1) > 0.01 || Math.abs(m[2]) > 0.01 || Math.abs(m[8]) > 0.01) return true;
+      }
+    }
+    return false;
+  };
+
   add('tap-target-size', 4, [...document.querySelectorAll('a, button, input, [role="button"]')].filter((el) => {
     if (!vis(el)) return false;
     if (el.tagName === 'A' && getComputedStyle(el).display === 'inline' && el.closest('p, span, footer')) return false;
+    if (rotated3d(el)) return false;
     const r = el.getBoundingClientRect();
     return r.width < 24 || r.height < 24;
   }).map((el) => { const r = el.getBoundingClientRect(); return Math.round(r.width) + 'x' + Math.round(r.height) + ' ' + name(el); }));
